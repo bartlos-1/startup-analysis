@@ -1,0 +1,40 @@
+{
+  "cohort": {
+    "funded": 31707,
+    "dropped_no_date_or_outside_years": 863,
+    "dropped_undated_outcome": 198,
+    "dropped_event_before_funding": 267,
+    "cohort": 30379,
+    "events": {
+      "none": 26019,
+      "acquisition": 2293,
+      "closed": 1934,
+      "ipo": 133
+    }
+  },
+  "overall_exit_5y": [
+    0.13141848714368978,
+    0.125693904121282,
+    0.13652901468454806
+  ],
+  "closed_5y": 0.10619551818218695,
+  "exit_3y_by_funding_year": {
+    "2005-2007": [
+      0.07705161529892314,
+      0.07036761975492017,
+      0.08383308577794284
+    ],
+    "2008-2010": [
+      0.06739978715856684,
+      0.06178018209767057,
+      0.07278290173820502
+    ]
+  },
+  "sector_spread_log_odds": {
+    "v1_rate": 0.7816542248970223,
+    "funded_rate": 0.6169742362721633,
+    "exit_5y": 0.5186725905740163
+  },
+  "rank_correlation_v1_vs_exit_5y": 0.5697346132128742,
+  "rank_correlation_funded_vs_exit_5y": 0.8464144551101074
+}
