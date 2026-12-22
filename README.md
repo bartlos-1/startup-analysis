@@ -1,35 +1,38 @@
 # Startup exit analysis
 
-How likely is a funded startup to be acquired or go public, and how early can you tell? This project follows 30,379 companies from their first funding round, using survival analysis with competing risks and a prediction model tested on a later cohort. The data is a Crunchbase snapshot that ends in December 2013.
+How likely is a funded startup to be acquired or go public, and how early can you tell? I followed 30,379 companies from their first funding round to find out. The data is a Crunchbase snapshot that stops in December 2013.
 
-**Main result:** much of the sector ranking in my first version came from how I had built the sample. With the sample fixed, biotech drops from 2nd to 12th of 22 sectors, and the gaps between sectors shrink by a third.
+This is my second attempt. The first ranked sectors by exit rate, and much of that ranking turned out to come from how I had picked the companies. With that fixed, biotech drops from 2nd to 12th of 22 sectors and the gaps between sectors shrink by a third.
 
 ![Exit rate by sector, before and after fixing the cohort](reports/sectors.png)
 
-## Findings
+## What I found
 
-- **About 13% of funded startups exit within five years** of first funding, nearly all by acquisition. Another 11% are recorded as closed.
-- **Technical sectors do not beat web companies across the board.** Security and enterprise rank high, but web (16%) is ahead of biotech (11%).
-- **Exits over the next three years are somewhat predictable at year two.** Using only what was known two years after first funding, the model reaches an AUC of 0.68 (95% CI 0.63–0.72). Counting funding rounds gives 0.60, and sector alone gives 0.52.
-- **Exits over the next five years are not, with this data.** The model scores 0.56, no better than counting rounds (0.58). Only 65 training exits had happened by the prediction date.
+About 13% of funded startups exit within five years of their first funding. Nearly all of those are acquisitions; IPOs are under 1%. Another 11% are recorded as closed.
 
-The full method, results and limitations are in [`docs/ANALYSIS.md`](docs/ANALYSIS.md).
+My first version said technical sectors beat web companies. They don't, at least not as a group. Security and enterprise do rank high, but 16% of web companies exit within five years against 11% in biotech.
+
+I also tried predicting exits, using only what was known two years after a company's first funding. Looking three years ahead, the model gets an AUC of 0.68 (95% CI 0.63–0.72). Just counting funding rounds gets 0.60, and knowing only the sector gets 0.52, barely better than a coin flip.
+
+Five years ahead, it doesn't work. The model scores 0.56 and counting rounds scores 0.58. Only 65 of the training companies had exited by the prediction date, which isn't much to learn from.
+
+[`docs/ANALYSIS.md`](docs/ANALYSIS.md) has the full method and results.
 
 ## What I got wrong in v1
 
-The first version is the notebook [`startup_analysis.ipynb`](startup_analysis.ipynb), kept as it was.
+The original notebook is still here: [`startup_analysis.ipynb`](startup_analysis.ipynb).
 
-| v1 | Why it was a problem | Now |
+| What I did | Why it was wrong | What I do now |
 |---|---|---|
-| Called the companies "venture-backed" but used all 196,553 | Only 16% have any recorded funding, and 71% of the exits were companies without any | Funded companies only |
-| Compared the share that had ever exited | A company funded in 2013 had almost no time to exit | Time to exit from first funding, with companies still operating treated as censored |
-| Linked exits to total lifetime funding rounds | Uses rounds raised after the point where you would be predicting | Only what was known two years after first funding |
-| Counted undisclosed funding as $0 | Pulled down the funding medians | Treated as missing |
-| Dropped the date columns as too incomplete | First funding date is 99% complete for funded companies | Dates drive the whole analysis |
+| Called the companies "venture-backed" but used all 196,553 | Only 16% have any recorded funding, and 71% of the exits were companies with none | Keep funded companies only |
+| Compared the share that had ever exited | A company funded in 2013 had almost no time to exit | Measure time from first funding, and treat companies still operating as censored |
+| Linked exits to total funding rounds | That includes rounds raised after the point where you'd be predicting | Count only rounds raised in the first two years |
+| Counted undisclosed funding as $0 | It dragged the medians down | Treat it as missing |
+| Dropped the dates as too incomplete | First funding date is 99% complete for funded companies | Build the whole analysis on dates |
 
-## How the model is tested
+## Keeping the future out of the model
 
-Each test has a single prediction date. Training outcomes are cut off at that date, and the companies in the test set reach their two-year mark on or after it. The [tests](tests/test_exits.py) check that later funding rounds cannot change a company's features and that training never sees an outcome from after the prediction date.
+Each test has one prediction date. Nothing that happened after it reaches the training data, and every test company hits its two-year mark on or after it. This is easy to break by accident, so the [tests](tests/test_exits.py) check it: adding a later funding round must not change a company's features, and training must not see a later exit.
 
 ## Run it
 
@@ -55,8 +58,8 @@ docs/ANALYSIS.md method, results and limitations
 
 ## Limitations
 
-These are historical associations, not causes or current investment advice. Closures are under-recorded, especially before 2008. Companies from before Crunchbase existed were added in hindsight, which probably favours successful ones. An acquisition is counted as an exit even if it was a small sale at a loss.
+The data is old, and these are associations, not causes. Closures are under-recorded, especially before 2008. Companies older than Crunchbase itself were added in hindsight, which probably favours the ones that did well. And an acquisition counts as an exit even if it was a small sale at a loss, because most deals have no recorded price.
 
 ## Data and tools
 
-[Startup Investments](https://www.kaggle.com/datasets/justinas/startup-investments) on Kaggle. Python, pandas, scikit-learn, lifelines, Matplotlib, pytest.
+The data is [Startup Investments](https://www.kaggle.com/datasets/justinas/startup-investments) on Kaggle. I used Python with pandas, scikit-learn, lifelines, Matplotlib and pytest.
