@@ -1,0 +1,121 @@
+{
+  "prediction_date": "2008-01-01",
+  "horizon_years": 5,
+  "n_train": 1883,
+  "train_exits": 65,
+  "n_test": 1691,
+  "test_exits": 321,
+  "test_exit_rate": 0.18982850384387936,
+  "n_test_recorded_live": 311,
+  "models": {
+    "base rate": {
+      "auc": 0.5,
+      "auc_ci": [
+        0.5,
+        0.5
+      ],
+      "full_minus_this_auc_ci": [
+        0.029956038331004,
+        0.10064561157617703
+      ],
+      "average_precision": 0.18982850384387936,
+      "brier": 0.15698937800473217,
+      "mean_predicted": 0.13329767126148642,
+      "top_decile_exit_rate": null,
+      "auc_recorded_live": 0.5
+    },
+    "sector only": {
+      "auc": 0.47146008140618956,
+      "auc_ci": [
+        0.44332902371594757,
+        0.5046677649427576
+      ],
+      "full_minus_this_auc_ci": [
+        0.062165362904383674,
+        0.1176460710216261
+      ],
+      "average_precision": 0.17457937485917968,
+      "brier": 0.16589630665245864,
+      "mean_predicted": 0.14381317348899514,
+      "top_decile_exit_rate": 0.09467455621301775,
+      "auc_recorded_live": 0.45910772075820616
+    },
+    "rounds only": {
+      "auc": 0.5776007913227368,
+      "auc_ci": [
+        0.5488322263343719,
+        0.6093302884854521
+      ],
+      "full_minus_this_auc_ci": [
+        -0.06270291991291707,
+        0.028802240684766722
+      ],
+      "average_precision": 0.22687347193111446,
+      "brier": 0.15591212819090255,
+      "mean_predicted": 0.13385974167314996,
+      "top_decile_exit_rate": 0.31952662721893493,
+      "auc_recorded_live": 0.5752196024040684
+    },
+    "full": {
+      "auc": 0.5613934556700093,
+      "auc_ci": [
+        0.529956038331004,
+        0.600645611576177
+      ],
+      "full_minus_this_auc_ci": [
+        0.0,
+        0.0
+      ],
+      "average_precision": 0.23933310068335845,
+      "brier": 0.15931297181223386,
+      "mean_predicted": 0.16031607462530098,
+      "top_decile_exit_rate": 0.3076923076923077,
+      "auc_recorded_live": 0.5728617660656495
+    }
+  },
+  "exit_rate_by_rounds": {
+    "1": {
+      "size": 1129,
+      "mean": 0.15589016829052257
+    },
+    "2": {
+      "size": 454,
+      "mean": 0.2444933920704846
+    },
+    "3": {
+      "size": 96,
+      "mean": 0.3125
+    },
+    "4": {
+      "size": 12,
+      "mean": 0.3333333333333333
+    }
+  },
+  "calibration_quintiles": [
+    {
+      "predicted": 0.03872572702314271,
+      "observed": 0.13569321533923304,
+      "n": 339
+    },
+    {
+      "predicted": 0.08047289650625854,
+      "observed": 0.21005917159763313,
+      "n": 338
+    },
+    {
+      "predicted": 0.13341859369835135,
+      "observed": 0.1804733727810651,
+      "n": 338
+    },
+    {
+      "predicted": 0.2014244115227176,
+      "observed": 0.16568047337278108,
+      "n": 338
+    },
+    {
+      "predicted": 0.3478984791322542,
+      "observed": 0.257396449704142,
+      "n": 338
+    }
+  ]
+}

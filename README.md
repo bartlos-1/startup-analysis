@@ -1,87 +1,65 @@
-# Startup Exit Signals: Funding Patterns and Outcomes in Venture-Backed Companies
+# Startup exit analysis
 
-This project is a compact venture-style analysis of historical startup investment data. It examines which observable company and funding signals are associated with stronger outcomes, with a focus on acquisitions and IPOs.
+How likely is a funded startup to be acquired or go public, and how early can you tell? I followed 30,379 companies from their first funding round to find out. The data is a Crunchbase snapshot that stops in December 2013.
 
-The goal is not to build a predictive model, but to structure messy startup data into a clear, investor-relevant analysis.
+This is my second attempt. The first ranked sectors by exit rate, and much of that ranking turned out to come from how I had picked the companies. With that fixed, biotech drops from 2nd to 12th of 22 sectors and the gaps between sectors shrink by a third.
 
-## Project Question
+![Exit rate by sector, before and after fixing the cohort](reports/sectors.png)
 
-What company- and funding-level signals are associated with stronger startup outcomes?
+## What I found
 
-More specifically, this analysis looks at three questions:
+About 13% of funded startups exit within five years of their first funding. Nearly all of those are acquisitions, and fewer than 1% of companies go public. Another 11% are recorded as closed.
 
-1. Which sectors show the highest exit rates?
-2. How does funding intensity differ across company outcomes?
-3. Do exit rates increase with funding depth?
+My first version said technical sectors beat web companies. They don't, at least not as a group. Security and enterprise do rank high, but 16% of web companies exit within five years against 11% in biotech.
 
-## Dataset
+I also tried predicting exits, using only what was known two years after a company's first funding. Looking three years ahead, the model gets an AUC of 0.68 (95% CI 0.63–0.72). Just counting funding rounds gets 0.60, and knowing only the sector gets 0.52, barely better than a coin flip.
 
-This project uses the **Startup Investments** dataset, a historical Crunchbase-style startup dataset containing company records, funding rounds, acquisitions, IPOs, and related metadata.
+Five years ahead, it doesn't work. The model scores 0.56 and counting rounds scores 0.58. Only 65 of the training companies had exited by the prediction date, which isn't much to learn from.
 
-The main tables used in this analysis are:
+[`docs/ANALYSIS.md`](docs/ANALYSIS.md) has the full method and results.
 
-- `objects.csv` — base company records
-- `acquisitions.csv` — acquisition outcomes
-- `ipos.csv` — IPO outcomes
+## What I got wrong in v1
 
-The analysis is restricted to company entities and focuses on:
+The original notebook is still here: [`startup_analysis.ipynb`](startup_analysis.ipynb).
 
-- company category
-- company status
-- funding rounds
-- total funding
-- acquisition / IPO labels
+| What I did | Why it was wrong | What I do now |
+|---|---|---|
+| Called the companies "venture-backed" but used all 196,553 | Only 16% have any recorded funding, and 71% of the exits were companies with none | Keep funded companies only |
+| Compared the share that had ever exited | A company funded in 2013 had almost no time to exit | Measure time from first funding, and treat companies still operating as censored |
+| Linked exits to total funding rounds | That includes rounds raised after the point where you'd be predicting | Count only rounds raised in the first two years |
+| Counted undisclosed funding as $0 | It dragged the medians down | Treat it as missing |
+| Dropped the dates as too incomplete | First funding date is 99% complete for funded companies | Build the whole analysis on dates |
 
-## Methodology
+## Keeping the future out of the model
 
-The workflow for the project was:
+Each test has one prediction date. Nothing that happened after it reaches the training data, and every test company hits its two-year mark on or after it. This is easy to break by accident, so the [tests](tests/test_exits.py) check it: adding a later funding round must not change a company's features, and training must not see a later exit.
 
-1. Filter the master object table to company entities only
-2. Keep only variables relevant to startup outcomes
-3. Merge acquisition and IPO tables onto the company-level dataset
-4. Create outcome labels:
-   - `is_acquired`
-   - `is_ipo`
-   - `is_exit`
-5. Analyze sector-level exit rates
-6. Compare funding intensity across company outcomes
-7. Group funded firms by funding depth and compare exit rates
+## Run it
 
-## Findings
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest
+.venv/bin/python -m exits.run        # downloads the data (120 MB) on first use
+```
 
-### 1. Exit rates vary substantially across sectors
+## Layout
 
-Sector-level results show that startup outcomes differ meaningfully by category. More technical and infrastructure-oriented sectors such as semiconductor, biotech, security, and enterprise show stronger observed exit rates than broader consumer/web sectors in this historical sample.
-
-### 2. Stronger outcomes are associated with greater funding intensity
-
-Among funded companies, IPO firms raise the most capital and go through the deepest financing histories. Acquired companies sit between IPOs and still-operating firms, while closed firms have the weakest funding profile.
-
-### 3. Exit rates increase with funding depth
-
-Companies with deeper financing histories tend to exhibit stronger exit outcomes overall. This suggests that funding depth is a useful descriptive signal of company progression, even if it is not a causal early-stage predictor on its own.
-
-## Why This Project Matters
-
-This project was built to demonstrate how startup and investment data can be transformed into a concise, investor-style analysis. Rather than treating the dataset as a generic EDA exercise, the project focuses on questions that are relevant to venture and diligence work:
-
-- comparing outcomes across startup sectors
-- understanding funding intensity by company outcome
-- identifying patterns associated with exits
+```
+exits/
+  data.py        download, cleaning and the funded-company cohort
+  survival.py    cumulative incidence with competing risks, Cox model by sector
+  model.py       two-year features, time-based split, exit model and baselines
+  figures.py     charts
+  run.py         runs every step and writes to reports/
+tests/           cohort, survival and date-leakage tests
+reports/         results (CSV, JSON) and charts
+docs/ANALYSIS.md method, results and limitations
+```
 
 ## Limitations
 
-This analysis uses a historical Crunchbase-style dataset rather than a current live startup database. The data appears to cover startup activity only through roughly **2014**, which means the findings should be interpreted as historical patterns rather than direct reflections of the startup ecosystem in **2026**.
+The data is old, and these are associations, not causes. Closures are under-recorded, especially before 2008. Companies older than Crunchbase itself were added in hindsight, which probably favours the ones that did well. And an acquisition counts as an exit even if it was a small sale at a loss, because most deals have no recorded price.
 
-That matters because venture markets evolve over time. Sector dynamics, fundraising environments, capital intensity, and exit conditions in the 2000s and early 2010s may differ substantially from those in the current market.
+## Data and tools
 
-In addition, the analysis is descriptive and associational rather than causal. Higher funding or stronger sector outcomes should not be interpreted as direct causes of exit, only as patterns present in this dataset.
-
-## Tools Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Google Colab / Jupyter Notebook
-
+The data is [Startup Investments](https://www.kaggle.com/datasets/justinas/startup-investments) on Kaggle. I used Python with pandas, scikit-learn, lifelines, Matplotlib and pytest.
