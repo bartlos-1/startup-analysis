@@ -8,7 +8,7 @@ This is my second attempt. The first ranked sectors by exit rate, and much of th
 
 ## What I found
 
-About 13% of funded startups exit within five years of their first funding. Nearly all of those are acquisitions; IPOs are under 1%. Another 11% are recorded as closed.
+About 13% of funded startups exit within five years of their first funding. Nearly all of those are acquisitions, and fewer than 1% of companies go public. Another 11% are recorded as closed.
 
 My first version said technical sectors beat web companies. They don't, at least not as a group. Security and enterprise do rank high, but 16% of web companies exit within five years against 11% in biotech.
 
